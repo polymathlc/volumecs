@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>P6 Math — Volume Cheat Sheet</title>
+<style>
+  /* ============================================================
+     DESIGN TOKENS — Polymath Math (Green)
+     ============================================================ */
+  :root {
+    --bg-primary: #FFFFFF;
+    --bg-warm: #FBFAF6;
+    --bg-tertiary: #F3F3F0;
+    --border-subtle: #E8E8E4;
+    --border-medium: #D4D4CF;
+
+    --text-primary: #1A1A1A;
+    --text-secondary: #5C5C5C;
+    --text-tertiary: #8A8A8A;
+
+    --accent-light: #C8E6C9;
+    --accent-base: #81C784;
+    --accent-dark: #66BB6A;
+    --accent-deep: #43A047;
+    --accent-bg: #F1F8E9;
+    --accent-tint: #E8F5E9;
+
+    --blue-light: #BBDEFB;
+    --blue-bg: #E3F2FD;
+    --blue-deep: #1976D2;
+
+    --orange-light: #FFE0B2;
+    --orange-bg: #FFF3E0;
+    --orange-deep: #F57C00;
+
+    --coral-light: #FFCDD2;
+    --coral-bg: #FFEBEE;
+    --coral-deep: #C62828;
+
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+    --shadow-button: 0 1px 2px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-button-hover: 0 2px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.12);
+
+    --font-primary: 'Century Gothic', CenturyGothic, AppleGothic, 'URW Gothic', sans-serif;
+    --font-mono: 'Roboto', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  /* ============================================================
+     RESET + GLOBALS
+     ============================================================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: var(--font-primary);
+    color: var(--text-primary);
+    background: var(--bg-warm);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { min-height: 100vh; padding-bottom: 30px; }
+
+  .num, .formula, .calc { font-family: var(--font-mono); font-weight: 500; }
+
+  /* ============================================================
+     SCREEN HEADER (hidden when printing)
+     ============================================================ */
+  .polymath-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .polymath-logo { height: 56px; width: auto; display: block; }
+  .header-title {
+    flex: 1;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .header-title strong {
+    color: var(--text-primary);
+    font-weight: 700;
+    text-transform: none;
+    font-size: 1rem;
+    display: block;
+    margin-top: 2px;
+    letter-spacing: 0.01em;
+  }
+  .print-button {
+    background: var(--accent-bg);
+    color: var(--accent-deep);
+    border: 1px solid var(--accent-light);
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-family: var(--font-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-button);
+    transition: all 0.25s ease;
+    letter-spacing: 0.02em;
+  }
+  .print-button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-button-hover);
+    background: var(--accent-light);
+  }
+  .print-button:active { transform: translateY(0.5px); }
+  .print-button svg { width: 16px; height: 16px; }
+
+  /* ============================================================
+     A4 PAGE PREVIEW (screen)
+     ============================================================ */
+  .page-wrap {
+    max-width: 210mm;
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+  .page {
+    background: var(--bg-primary);
+    width: 100%;
+    aspect-ratio: 210 / 297;
+    box-shadow: var(--shadow-card);
+    border-radius: 6px;
+    padding: 10mm 12mm;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 4mm;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  /* ============================================================
+     TITLE BLOCK (on the page itself, prints)
+     ============================================================ */
+  .page-title {
+    border-bottom: 2px solid var(--accent-base);
+    padding-bottom: 4mm;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4mm;
+  }
+  .page-title-text h1 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+  .page-title-text h1 .accent {
+    color: var(--accent-deep);
+  }
+  .page-title-text p {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .page-title-logo {
+    height: 44px;
+    width: auto;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     CHEAT SHEET GRID
+     ============================================================ */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    align-content: start;
+  }
+
+  /* ============================================================
+     CARDS
+     ============================================================ */
+  .card {
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 3.5mm 4mm;
+    background: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+    break-inside: avoid;
+  }
+  .card.tinted { background: var(--accent-bg); border-color: var(--accent-light); }
+  .card.tinted-blue { background: var(--blue-bg); border-color: var(--blue-light); }
+  .card.tinted-orange { background: var(--orange-bg); border-color: var(--orange-light); }
+  .card.tinted-coral { background: var(--coral-bg); border-color: var(--coral-light); }
+  .card.full { grid-column: 1 / -1; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 1mm;
+  }
+  .card-number {
+    background: var(--accent-base);
+    color: white;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .card.tinted-blue .card-number { background: var(--blue-deep); }
+  .card.tinted-orange .card-number { background: var(--orange-deep); }
+  .card.tinted-coral .card-number { background: var(--coral-deep); }
+  .card h2 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  /* Formula lines */
+  .formula-row {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.65);
+    border-left: 2px solid var(--accent-base);
+    padding: 2mm 3mm;
+    border-radius: 3px;
+    line-height: 1.5;
+  }
+  .card.tinted-blue .formula-row { border-left-color: var(--blue-deep); }
+  .card.tinted-orange .formula-row { border-left-color: var(--orange-deep); }
+  .card.tinted-coral .formula-row { border-left-color: var(--coral-deep); }
+  .card:not(.tinted):not(.tinted-blue):not(.tinted-orange):not(.tinted-coral) .formula-row {
+    background: var(--bg-tertiary);
+  }
+  .formula-row .eq { color: var(--accent-deep); font-weight: 700; padding: 0 3px; }
+  .formula-row .var { font-style: italic; }
+  .formula-row small { font-size: 0.7rem; color: var(--text-tertiary); display: block; margin-top: 1px; }
+  .formula-row sup { font-size: 0.7em; }
+  .formula-row strong { font-family: var(--font-primary); font-weight: 700; }
+
+  /* Tip / bullets */
+  .tip-list {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+  }
+  .tip-list li {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    padding-left: 9px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .tip-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent-base);
+  }
+  .card.tinted-blue .tip-list li::before { background: var(--blue-deep); }
+  .card.tinted-orange .tip-list li::before { background: var(--orange-deep); }
+  .card.tinted-coral .tip-list li::before { background: var(--coral-deep); }
+  .tip-list li strong { color: var(--text-primary); font-weight: 700; }
+
+  /* Numbered steps */
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+  }
+  .steps li {
+    counter-increment: step;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    padding-left: 17px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent-base);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card.tinted-blue .steps li::before { background: var(--blue-deep); }
+  .card.tinted-orange .steps li::before { background: var(--orange-deep); }
+  .card.tinted-coral .steps li::before { background: var(--coral-deep); }
+  .steps li strong { color: var(--text-primary); font-weight: 700; }
+
+  /* Inline chips */
+  .chip {
+    display: inline-block;
+    background: var(--accent-bg);
+    color: var(--accent-deep);
+    border: 1px solid var(--accent-light);
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    vertical-align: baseline;
+  }
+  .chip.blue { background: var(--blue-bg); color: var(--blue-deep); border-color: var(--blue-light); }
+  .chip.orange { background: var(--orange-bg); color: var(--orange-deep); border-color: var(--orange-light); }
+  .chip.coral { background: var(--coral-bg); color: var(--coral-deep); border-color: var(--coral-light); }
+
+  /* Conversion mini-table */
+  .conv {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .conv td {
+    padding: 1.5mm 2mm;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .conv tr:last-child td { border-bottom: none; }
+  .conv td:first-child { color: var(--text-secondary); }
+  .conv td:nth-child(2) { color: var(--text-tertiary); text-align: center; width: 18px; }
+  .conv td:last-child { color: var(--accent-deep); font-weight: 700; text-align: right; }
+
+  /* Footer band on the page */
+  .page-footer {
+    grid-column: 1 / -1;
+    margin-top: 2mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.62rem;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     PRINT — A4 single page
+     ============================================================ */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .polymath-header { display: none !important; }
+    .page-wrap { margin: 0; padding: 0; max-width: none; }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      aspect-ratio: auto;
+      box-shadow: none;
+      border-radius: 0;
+      margin: 0;
+      padding: 10mm 12mm;
+      animation: none;
+      page-break-after: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .card,
+    .card.tinted,
+    .card.tinted-blue,
+    .card.tinted-orange,
+    .card.tinted-coral,
+    .card-number,
+    .formula-row,
+    .tip-list li::before,
+    .steps li::before,
+    .chip {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .page-title-logo {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN HEADER -->
+<header class="polymath-header">
+  <img src="https://dl.dropboxusercontent.com/scl/fi/h40yjlyg8ldefwfaa3dib/polymath-logo-sticker.png?rlkey=o1ra4taqy79gt9t8u096v82zj"
+       alt="Polymath Learning Centre"
+       class="polymath-logo" />
+  <div class="header-title">
+    Cheat Sheet
+    <strong>P6 Math · Volume</strong>
+  </div>
+  <button class="print-button" onclick="window.print()" aria-label="Print cheat sheet">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 6 2 18 2 18 9"/>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <rect x="6" y="14" width="12" height="8"/>
+    </svg>
+    Print
+  </button>
+</header>
+
+<!-- A4 PAGE -->
+<div class="page-wrap">
+  <div class="page">
+
+    <!-- TITLE BLOCK -->
+    <div class="page-title">
+      <div class="page-title-text">
+        <h1>Volume <span class="accent">Cheat Sheet</span></h1>
+        <p>P6 Math · Formulas and tips you must remember</p>
+      </div>
+      <img src="https://dl.dropboxusercontent.com/scl/fi/h40yjlyg8ldefwfaa3dib/polymath-logo-sticker.png?rlkey=o1ra4taqy79gt9t8u096v82zj"
+           alt="Polymath" class="page-title-logo" />
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="grid">
+
+      <!-- 1. CORE FORMULAS -->
+      <div class="card tinted">
+        <div class="card-header">
+          <div class="card-number">1</div>
+          <h2>Core formulas</h2>
+        </div>
+        <div class="formula-row">
+          <strong>Cuboid:</strong> <span class="var">V</span> <span class="eq">=</span> <span class="var">l</span> × <span class="var">b</span> × <span class="var">h</span>
+          <small>length × breadth × height</small>
+        </div>
+        <div class="formula-row">
+          <strong>Cube:</strong> <span class="var">V</span> <span class="eq">=</span> <span class="var">s</span><sup>3</sup>
+          <small>edge × edge × edge</small>
+        </div>
+        <div class="formula-row">
+          <strong>Water:</strong> <span class="var">V</span> <span class="eq">=</span> base area × height
+        </div>
+      </div>
+
+      <!-- 2. UNIT CONVERSIONS -->
+      <div class="card tinted-blue">
+        <div class="card-header">
+          <div class="card-number">2</div>
+          <h2>Unit conversions</h2>
+        </div>
+        <table class="conv">
+          <tr><td>1 ℓ</td><td>=</td><td>1000 cm³</td></tr>
+          <tr><td>1 ml</td><td>=</td><td>1 cm³</td></tr>
+          <tr><td>1 ℓ</td><td>=</td><td>1000 ml</td></tr>
+          <tr><td>1 m³</td><td>=</td><td>1 000 000 cm³</td></tr>
+        </table>
+        <ul class="tip-list" style="margin-top:1mm">
+          <li>Litres × <span class="chip blue">1000</span> → cm³</li>
+          <li>cm³ ÷ <span class="chip blue">1000</span> → ℓ</li>
+        </ul>
+      </div>
+
+      <!-- 3. WATER & RATE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">3</div>
+          <h2>Water flow &amp; rate</h2>
+        </div>
+        <div class="formula-row">
+          volume <span class="eq">=</span> rate × time
+          <small>e.g. 1.2 ℓ/min × 5 min = 6 ℓ</small>
+        </div>
+        <div class="formula-row">
+          height <span class="eq">=</span> volume ÷ base area
+        </div>
+        <ul class="tip-list">
+          <li>Convert <strong>litres → cm³</strong> before dividing by base area in cm².</li>
+        </ul>
+      </div>
+
+      <!-- 4. CUBICAL TANKS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-number">4</div>
+          <h2>Cubical tanks</h2>
+        </div>
+        <div class="formula-row">
+          edge <span class="eq">=</span> √(base area)
+          <br><span class="var">V</span><sub>full</sub> <span class="eq">=</span> edge<sup>3</sup>
+        </div>
+        <ul class="tip-list">
+          <li>Memorise squares: <span class="chip">13²=169</span> <span class="chip">14²=196</span> <span class="chip">15²=225</span> <span class="chip">16²=256</span> <span class="chip">17²=289</span></li>
+        </ul>
+      </div>
+
+      <!-- 5. METHOD — STEPS TO SOLVE -->
+      <div class="card tinted-orange full">
+        <div class="card-header">
+          <div class="card-number">5</div>
+          <h2>How to solve any volume question</h2>
+        </div>
+        <ol class="steps">
+          <li><strong>Sketch &amp; label</strong> all dimensions with l, b, h. Mark every unit.</li>
+          <li><strong>Convert units first</strong> — all in cm, or all in m. Never mix.</li>
+          <li><strong>Identify the shape</strong> — cuboid, cube, L-shape, or made-of-cubes.</li>
+          <li><strong>Ask:</strong> "Is volume conserved?" Yes for pouring / transfer problems.</li>
+          <li><strong>Apply the right formula.</strong> V = l × b × h, or V = base × height for water.</li>
+          <li><strong>Check the unit</strong> the question asks for. Convert at the very end.</li>
+        </ol>
+      </div>
+
+      <!-- 6. COMMON TRAPS -->
+      <div class="card tinted-coral full">
+        <div class="card-header">
+          <div class="card-number">6</div>
+          <h2>Common traps to avoid</h2>
+        </div>
+        <ul class="tip-list">
+          <li><strong>Mixing units.</strong> Don't use cm with m in the same formula.</li>
+          <li><strong>Forgetting ℓ → cm³.</strong> A rate of 1.2 ℓ/min is 1200 cm³ per minute.</li>
+          <li><strong>Counting only visible cubes.</strong> Hidden cubes behind and underneath still count.</li>
+          <li><strong>"⅖ as much as" is a ratio, not a fraction.</strong> Y : Z = 2 : 5, not Y = ⅖.</li>
+          <li><strong>Partial cubes don't fit.</strong> Always floor-divide when packing cubes.</li>
+          <li><strong>Underline what's asked.</strong> Many lose marks finding height when volume was wanted.</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="page-footer">
+      <span>Polymath Learning Centre</span>
+      <span>P6 Math · Volume</span>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
